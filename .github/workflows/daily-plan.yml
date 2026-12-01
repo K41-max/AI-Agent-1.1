@@ -1,0 +1,14 @@
+name: Daily Study Plan
+on:
+  schedule:
+    - cron: "0 21 * * *"
+  workflow_dispatch:
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call daily plan API
+        run: |
+          curl -X GET "${{ vars.APP_URL }}/api/cron/daily-plan" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
