@@ -1,7 +1,22 @@
-// components/ProgressView.tsx
+// components/ProgressView.tsx（並び替えロジックを追加）
 "use client";
 import { useEffect, useState } from "react";
 import type { ProgressSummary } from "@/lib/types";
+
+const ORDER: Record<string, string[]> = {
+  common: [
+    "数学1A",
+    "数学2BC",
+    "国語",
+    "物理",
+    "化学",
+    "政治経済",
+    "情報",
+    "英語L",
+    "英語R",
+  ],
+  secondary: ["数学", "物理", "化学", "英語"],
+};
 
 export default function ProgressView() {
   const [summaries, setSummaries] = useState<ProgressSummary[]>([]);
@@ -12,7 +27,16 @@ export default function ProgressView() {
       setLoading(true);
       const res = await fetch("/api/progress");
       const json = await res.json();
-      setSummaries(json.summaries ?? []);
+      const list: ProgressSummary[] = json.summaries ?? [];
+      list.sort((a, b) => {
+        const oa = ORDER[a.examType]?.indexOf(a.subject) ?? 99;
+        const ob = ORDER[b.examType]?.indexOf(b.subject) ?? 99;
+        if (a.examType !== b.examType) {
+          return a.examType === "common" ? -1 : 1;
+        }
+        return oa - ob;
+      });
+      setSummaries(list);
       setLoading(false);
     }
     load();
@@ -41,7 +65,9 @@ export default function ProgressView() {
           <div className="h-2 w-full rounded bg-gray-200">
             <div
               className="h-2 rounded bg-blue-600"
-              style={{ width: `${Math.min(100, s.sessionCompletionRate * 100)}%` }}
+              style={{
+                width: `${Math.min(100, s.sessionCompletionRate * 100)}%`,
+              }}
             />
           </div>
           <p className="mt-2 text-xs text-gray-600">
