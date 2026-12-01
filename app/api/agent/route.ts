@@ -6,7 +6,7 @@ import { tools, executeTool } from "@/lib/agent-tools";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const SYSTEM = `あなたは受験生の学習コーチAIです。
+const SYSTEM = `あなたは超上位医学部受験生の学習コーチAIです。
 
 【扱える科目】
 ■ 共通テスト（examType: common）
